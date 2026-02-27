@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,7 +35,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MVIArchitectureTheme {
                 val viewModel : MVIViewModel = viewModel()
-                Scaffold() { }
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    MainScreen(
+                        viewModel = viewModel,
+                        modifier = Modifier.padding(innerPadding))
+
+                }
             }
         }
     }
@@ -48,7 +56,7 @@ fun MainScreen(viewModel: MVIViewModel, modifier: Modifier) {
             CircularProgressIndicator(Modifier.align(Alignment.Center))
         }
 
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column {
             Button(onClick = { viewModel.processIntent(MainIntent.FetchData) }) {
                 Text("Fetch Data")
             }
@@ -60,6 +68,20 @@ fun MainScreen(viewModel: MVIViewModel, modifier: Modifier) {
             Button(onClick = { viewModel.processIntent(MainIntent.RefreshData)}) {
                 Text("Refresh Data")
             }
+            Spacer(modifier = Modifier.height((8.dp)))
+            Button(onClick = { viewModel.processIntent(MainIntent.SimulateError)}) {
+                Text("Simulate Error")
+            }
+
+            LazyColumn {
+                items(state.items) { item ->
+                    Text(text = item, modifier = Modifier.padding(8.dp))
+                }
+            }
+
+            state.error?.let { Text(text = it, color = Color.Red) }
         }
+
+
     }
 }

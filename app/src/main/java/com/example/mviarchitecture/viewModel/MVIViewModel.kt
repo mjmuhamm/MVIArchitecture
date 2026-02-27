@@ -18,12 +18,14 @@ class MVIViewModel : ViewModel() {
             MainIntent.ClearData -> clearData()
             MainIntent.FetchData -> fetchData()
             MainIntent.RefreshData -> refreshData()
+            MainIntent.SimulateError -> simulateError()
         }
     }
 
     private fun clearData() {
         state = state.copy(
             isLoading = false,
+            error = null,
             items = emptyList()
         )
     }
@@ -35,6 +37,7 @@ class MVIViewModel : ViewModel() {
             delay(2000) // simulate network call
             state = state.copy(
                 isLoading = false,
+                error = null,
                 items = listOf("Kotlin", "Is", "Fun")
             )
         }
@@ -47,8 +50,20 @@ class MVIViewModel : ViewModel() {
             delay(2000)
             state = state.copy(
                 isLoading = false,
+                error = null,
                 items = listOf("MVC", "MVP", "MVVM", "MVI").shuffled()
             )
+        }
+    }
+
+    private fun simulateError() {
+        state = state.copy(isLoading = true)
+        viewModelScope.launch {
+            delay(2000)
+            state = state.copy(isLoading = false,
+                error = "Something messed up",
+                items = emptyList())
+
         }
     }
 }
